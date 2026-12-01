@@ -1,4 +1,17 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Environment variables (keep .env.example)
 .env
+.env.*
+!.env.example
+
+# Uploaded images (keep the folder itself)
 uploads/*
 !uploads/.gitkeep
+
+# Logs & OS files
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db

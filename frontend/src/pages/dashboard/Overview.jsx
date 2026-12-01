@@ -9,6 +9,7 @@ import {
   PackageCheck,
   PackageSearch,
   ScanSearch,
+  ShieldCheck,
   Sparkles,
   XCircle,
 } from 'lucide-react';
@@ -31,7 +32,7 @@ const ACTIVITY_STYLES = {
 };
 
 export default function Overview() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [data, setData] = useState({ reports: [], claims: [], notifications: [] });
   const [loading, setLoading] = useState(true);
@@ -114,24 +115,41 @@ export default function Overview() {
     navigate(notificationLink(notification));
   };
 
-  const firstName = user?.name?.split(' ')[0] || 'there';
+  // Admins see their full name ("FindIt Admin"), students their first name
+  const displayName = isAdmin ? user?.name || 'Admin' : user?.name?.split(' ')[0] || 'there';
 
   return (
     <div className="space-y-8">
+      {isAdmin && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-primary-200 bg-white p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-3 text-sm font-semibold text-primary-950">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-glow">
+              <ShieldCheck size={18} />
+            </span>
+            You&apos;re signed in as Admin
+          </p>
+          <Button as={Link} to="/admin" size="sm" iconRight={ArrowRight}>
+            Go to Admin Panel
+          </Button>
+        </div>
+      )}
+
       {/* Welcome banner */}
       <section className="relative overflow-hidden rounded-3xl bg-brand-gradient p-8 shadow-glow-lg sm:p-10">
         <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-white/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-primary-950/30 blur-3xl" />
         <div className="pointer-events-none absolute right-10 top-8 hidden h-20 w-20 rotate-12 rounded-3xl border-2 border-white/25 md:block animate-float" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.15)_1px,transparent_1px)] [background-size:22px_22px]" />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 className="text-2xl font-extrabold text-white sm:text-3xl">Welcome back, {firstName} 👋</h2>
+        <div className="relative flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              Welcome back, <span className="whitespace-nowrap">{displayName}&nbsp;👋</span>
+            </h2>
             <p className="mt-2 max-w-xl text-sm font-medium text-white/85 sm:text-base">
               Here&apos;s what&apos;s happening with your items. Our smart matcher is watching every new report for you.
             </p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex shrink-0 flex-wrap gap-3">
             <Link
               to="/report?type=lost"
               className="btn bg-white text-primary-700 shadow-lg hover:-translate-y-0.5 hover:shadow-2xl"

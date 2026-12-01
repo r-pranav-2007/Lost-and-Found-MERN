@@ -34,6 +34,7 @@ import { CATEGORY_STYLES } from '../utils/constants';
 import { cn, colorToCss, formatDate, timeAgo } from '../utils/helpers';
 
 const MIN_CLAIM_LENGTH = 15;
+const MIN_MATCH_SCORE = 40; // weaker matches are hidden on the details page
 
 // Human-readable reasons from the match engine's score breakdown
 const matchReasons = (breakdown = {}) =>
@@ -94,7 +95,7 @@ export default function ItemDetails() {
     setMatchesLoading(true);
     try {
       const { data } = await api.get(`/reports/${id}/matches`);
-      setMatches(data.matches);
+      setMatches(data.matches.filter((m) => m.score >= MIN_MATCH_SCORE));
     } catch {
       setMatches([]);
     } finally {
@@ -234,8 +235,6 @@ export default function ItemDetails() {
         <div className="space-y-6 animate-slide-up">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant={report.type} />
-              <Badge variant={report.status} />
               <Badge variant="purple" icon={CategoryIcon}>
                 {report.category}
               </Badge>

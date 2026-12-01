@@ -18,7 +18,7 @@ const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
 
 export default function Login() {
   useDocumentTitle('Log in');
-  const { login, isAuthenticated, loading: authLoading } = useAuth();
+  const { login, isAuthenticated, isAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -26,10 +26,11 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
+  // Return to the page that required login; otherwise admins land on /admin, students on /dashboard
   const from = location.state?.from;
-  const redirectTo = from ? `${from.pathname}${from.search || ''}` : '/dashboard';
+  const redirectFor = (admin) => (from ? `${from.pathname}${from.search || ''}` : admin ? '/admin' : '/dashboard');
 
-  if (!authLoading && isAuthenticated) return <Navigate to={redirectTo} replace />;
+  if (!authLoading && isAuthenticated) return <Navigate to={redirectFor(isAdmin)} replace />;
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -52,8 +53,9 @@ export default function Login() {
     setSubmitting(true);
     try {
       const user = await login(form.email.trim(), form.password);
-      toast.success(`Welcome back, ${user.name.split(' ')[0]}!`);
-      navigate(redirectTo, { replace: true });
+      const admin = user.role === 'admin';
+      toast.success(`Welcome back, ${admin ? user.name : user.name.split(' ')[0]}!`);
+      navigate(redirectFor(admin), { replace: true });
     } catch (error) {
       toast.error(getErrorMessage(error, 'Login failed'));
     } finally {

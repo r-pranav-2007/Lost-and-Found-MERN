@@ -1,4 +1,20 @@
-node_modules
-dist
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables (keep .env.example)
 .env
-.env.local
+.env.*
+!.env.example
+
+# Uploads never live in the frontend, but ignore them defensively
+uploads/*
+!uploads/.gitkeep
+
+# Logs & OS files
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
